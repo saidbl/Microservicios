@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: cuenta-service
+          uri: ${CUENTAS_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/cuentas/**
+        - id: movimiento-service
+          uri: ${MOVIMIENTOS_URL:http://localhost:8083}
+          predicates:
+            - Path=/api/movimientos/**
+        - id: notificacion-service
+          uri: ${NOTIFICACIONES_URL:http://localhost:8084}
+          predicates:
+            - Path=/api/notificaciones/**
+
+server:
+  port: ${PORT:8081}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+
+services:
+  cuentas:
+    url: ${CUENTAS_URL:http://localhost:8082}
+  movimientos:
+    url: ${MOVIMIENTOS_URL:http://localhost:8083}
+  notificaciones:
+    url: ${NOTIFICACIONES_URL:http://localhost:8084}

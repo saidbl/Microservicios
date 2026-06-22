@@ -1,0 +1,40 @@
+services:
+  movimiento-service:
+    build: ./movimiento-service
+    environment:
+      PORT: 8083
+    expose:
+      - "8083"
+
+  notificacion-service:
+    build: ./notificacion-service
+    environment:
+      PORT: 8084
+    expose:
+      - "8084"
+
+  cuenta-service:
+    build: ./cuenta-service
+    depends_on:
+      - movimiento-service
+      - notificacion-service
+    environment:
+      PORT: 8082
+      MOVIMIENTOS_URL: http://movimiento-service:8083
+      NOTIFICACIONES_URL: http://notificacion-service:8084
+    expose:
+      - "8082"
+
+  api-gateway:
+    build: ./api-gateway
+    depends_on:
+      - cuenta-service
+      - movimiento-service
+      - notificacion-service
+    environment:
+      PORT: 8081
+      CUENTAS_URL: http://cuenta-service:8082
+      MOVIMIENTOS_URL: http://movimiento-service:8083
+      NOTIFICACIONES_URL: http://notificacion-service:8084
+    ports:
+      - "8081:8081"

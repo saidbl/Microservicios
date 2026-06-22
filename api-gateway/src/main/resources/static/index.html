@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <title>Banco IPN | PWA</title>
+    <meta name="description" content="PWA distribuida mediante API Gateway y microservicios bancarios.">
+    <meta name="theme-color" content="#6c183f">
+    <meta name="color-scheme" content="light">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Banco IPN">
+
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <div id="banner-conexion" class="banner-conexion" role="status" aria-live="polite" hidden>
+        <strong>Modo sin conexión.</strong>
+        Puedes consultar la última información guardada, pero las operaciones bancarias están deshabilitadas.
+    </div>
+
+    <header class="encabezado">
+        <div>
+            <p class="etiqueta">Sistemas Distribuidos · Microservicios</p>
+            <h1>Banco IPN</h1>
+            <p class="subtitulo">
+                PWA distribuida mediante API Gateway y microservicios bancarios
+            </p>
+        </div>
+
+        <div class="acciones-encabezado">
+            <div class="estado-servidor">
+                <span id="indicador-servidor" class="indicador" aria-hidden="true"></span>
+                <span id="texto-servidor">Comprobando servidor...</span>
+            </div>
+
+            <button type="button" id="boton-instalar" class="boton boton-instalar" hidden>
+                Instalar aplicación
+            </button>
+        </div>
+    </header>
+
+    <main class="contenedor">
+        <section class="pwa-info" aria-label="Estado de la aplicación">
+            <div>
+                <span class="pwa-distintivo">PWA</span>
+                <strong id="estado-pwa">Preparando funciones sin conexión...</strong>
+            </div>
+            <span id="fuente-datos" class="fuente-datos">Datos en línea</span>
+        </section>
+
+        <section class="estado-microservicios" aria-label="Estado de los microservicios">
+            <article class="microservicio-card">
+                <span id="estado-cuentas" class="micro-punto pendiente"></span>
+                <div><strong>Cuenta Service</strong><small>Puerto 8082</small></div>
+            </article>
+            <article class="microservicio-card">
+                <span id="estado-movimientos" class="micro-punto pendiente"></span>
+                <div><strong>Movimiento Service</strong><small>Puerto 8083</small></div>
+            </article>
+            <article class="microservicio-card">
+                <span id="estado-notificaciones" class="micro-punto pendiente"></span>
+                <div><strong>Notificación Service</strong><small>Puerto 8084</small></div>
+            </article>
+        </section>
+
+        <section class="resumen">
+            <article class="tarjeta-resumen">
+                <span>Cuentas registradas</span>
+                <strong id="total-cuentas">0</strong>
+            </article>
+
+            <article class="tarjeta-resumen">
+                <span>Saldo total</span>
+                <strong id="saldo-total">$0.00</strong>
+            </article>
+        </section>
+
+        <section class="rejilla-operaciones">
+            <article class="panel">
+                <div class="panel-titulo">
+                    <div>
+                        <p class="numero-paso">01</p>
+                        <h2>Crear cuenta</h2>
+                    </div>
+                </div>
+
+                <form id="form-crear-cuenta">
+                    <label for="titular">Nombre del titular</label>
+                    <input
+                        type="text"
+                        id="titular"
+                        name="titular"
+                        placeholder="Ejemplo: Ximena González"
+                        autocomplete="name"
+                        required
+                    >
+                    <button type="submit" class="boton boton-principal">
+                        Crear cuenta
+                    </button>
+                </form>
+            </article>
+
+            <article class="panel">
+                <div class="panel-titulo">
+                    <div>
+                        <p class="numero-paso">02</p>
+                        <h2>Depositar</h2>
+                    </div>
+                </div>
+
+                <form id="form-deposito">
+                    <label for="cuenta-deposito">Número de cuenta</label>
+                    <input
+                        type="number"
+                        id="cuenta-deposito"
+                        placeholder="Ejemplo: 1001"
+                        min="1"
+                        required
+                    >
+
+                    <label for="monto-deposito">Monto del depósito</label>
+                    <input
+                        type="number"
+                        id="monto-deposito"
+                        placeholder="Ejemplo: 500"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+
+                    <button type="submit" class="boton boton-deposito">
+                        Realizar depósito
+                    </button>
+                </form>
+            </article>
+
+            <article class="panel">
+                <div class="panel-titulo">
+                    <div>
+                        <p class="numero-paso">03</p>
+                        <h2>Retirar</h2>
+                    </div>
+                </div>
+
+                <form id="form-retiro">
+                    <label for="cuenta-retiro">Número de cuenta</label>
+                    <input
+                        type="number"
+                        id="cuenta-retiro"
+                        placeholder="Ejemplo: 1001"
+                        min="1"
+                        required
+                    >
+
+                    <label for="monto-retiro">Monto del retiro</label>
+                    <input
+                        type="number"
+                        id="monto-retiro"
+                        placeholder="Ejemplo: 200"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+
+                    <button type="submit" class="boton boton-retiro">
+                        Realizar retiro
+                    </button>
+                </form>
+            </article>
+        </section>
+
+        <section class="panel panel-cuentas">
+            <div class="encabezado-lista">
+                <div>
+                    <p class="numero-paso">04</p>
+                    <h2>Cuentas registradas</h2>
+                    <p>Información obtenida desde la API REST o desde la última copia local.</p>
+                </div>
+
+                <button type="button" id="boton-actualizar" class="boton boton-secundario">
+                    Actualizar
+                </button>
+            </div>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cuenta</th>
+                            <th>Titular</th>
+                            <th>Saldo</th>
+                            <th>Fecha de creación</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-cuentas">
+                        <tr>
+                            <td colspan="5" class="tabla-vacia">Cargando cuentas...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="panel panel-actividad">
+            <div class="encabezado-lista">
+                <div>
+                    <p class="numero-paso">05</p>
+                    <h2>Actividad distribuida</h2>
+                    <p>Consulta la información generada por los microservicios de movimientos y notificaciones.</p>
+                </div>
+                <form id="form-actividad" class="form-actividad">
+                    <input type="number" id="cuenta-actividad" placeholder="Cuenta: 1001" min="1" required>
+                    <button type="submit" class="boton boton-secundario">Consultar actividad</button>
+                </form>
+            </div>
+
+            <div class="actividad-grid">
+                <div>
+                    <h3>Movimientos</h3>
+                    <div class="tabla-contenedor">
+                        <table>
+                            <thead><tr><th>Tipo</th><th>Monto</th><th>Saldo</th><th>Fecha</th></tr></thead>
+                            <tbody id="tabla-movimientos"><tr><td colspan="4" class="tabla-vacia">Selecciona una cuenta.</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div>
+                    <h3>Notificaciones</h3>
+                    <div id="lista-notificaciones" class="lista-notificaciones">
+                        <p class="tabla-vacia">Selecciona una cuenta.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="notificacion" class="notificacion" role="alert" aria-live="assertive"></div>
+
+    <footer>
+        Práctica 8 — Microservicios | Sistemas Distribuidos
+    </footer>
+
+    <noscript>
+        <div class="mensaje-noscript">Esta aplicación necesita JavaScript para funcionar.</div>
+    </noscript>
+
+    <script src="/js/app.js" defer></script>
+</body>
+</html>

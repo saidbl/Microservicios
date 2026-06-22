@@ -1,0 +1,53 @@
+PRÁCTICA 8 - BANCO IPN CON MICROSERVICIOS
+==========================================
+
+ARQUITECTURA
+------------
+1. api-gateway          Puerto 8081 - entrada única y PWA
+2. cuenta-service       Puerto 8082 - cuentas, depósitos y retiros
+3. movimiento-service   Puerto 8083 - historial de movimientos
+4. notificacion-service Puerto 8084 - comprobantes y notificaciones
+
+EJECUCIÓN MANUAL (4 terminales)
+------------------------------
+Terminal 1:
+  cd movimiento-service
+  .\mvnw.cmd spring-boot:run
+
+Terminal 2:
+  cd notificacion-service
+  .\mvnw.cmd spring-boot:run
+
+Terminal 3:
+  cd cuenta-service
+  .\mvnw.cmd spring-boot:run
+
+Terminal 4:
+  cd api-gateway
+  .\mvnw.cmd spring-boot:run
+
+Abrir: http://localhost:8081
+
+EJECUCIÓN CON DOCKER
+--------------------
+Desde la carpeta principal:
+  docker compose up --build
+
+Para detener:
+  docker compose down
+
+PRUEBAS
+-------
+Ejecutar desde PowerShell:
+  .\probar-microservicios.ps1
+
+COMPILACIÓN COMPLETA
+--------------------
+Desde la raíz:
+  .\mvnw.cmd clean package
+
+IMPORTANTE
+----------
+Los datos se almacenan en memoria de manera independiente en cada servicio.
+Se eliminan al reiniciar los procesos. Esto es intencional para concentrar la
+práctica en la separación de responsabilidades y comunicación entre servicios.
